@@ -1952,18 +1952,7 @@ body {
 
   /* 前台搜索框撑满 */
   .portal-search-wrapper {
-    width: 100%;
-    min-width: 0;
-    flex-basis: 100%;
-    position: relative !important;
-  }
-  .portal-search-wrapper > .admin-search-icon {
-    position: absolute !important;
-    top: 50% !important;
-    left: 0.8rem !important;
-    transform: translateY(-50%) !important;
-    z-index: 1;
-    pointer-events: none;
+    display: none !important;
   }
 
   .modal-overlay {
