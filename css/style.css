@@ -452,6 +452,46 @@ body {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
+.card-status-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.site-speed {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.7rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.site-speed.loading {
+  color: var(--text-muted);
+}
+.site-speed.good {
+  color: var(--color-online);
+  border-color: rgba(46, 204, 113, 0.25);
+}
+.site-speed.normal {
+  color: var(--color-beta);
+  border-color: rgba(52, 152, 219, 0.25);
+}
+.site-speed.slow,
+.site-speed.error {
+  color: #f5c542;
+  border-color: rgba(245, 197, 66, 0.25);
+}
+.site-speed.error {
+  color: var(--color-maintain);
+  border-color: rgba(231, 76, 60, 0.25);
+}
 .card-status-dot {
   width: 6px;
   height: 6px;
@@ -820,6 +860,20 @@ body {
 .admin-search-wrapper {
   position: relative;
   min-width: 240px;
+}
+.portal-search-wrapper {
+  display: block;
+  flex: 1 1 240px;
+  min-width: 240px;
+}
+.portal-search-wrapper .admin-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 0.8rem;
+  display: block;
+  transform: translateY(-50%);
+  z-index: 1;
+  pointer-events: none;
 }
 .admin-search-input {
   width: 100%;
@@ -1194,6 +1248,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s ease;
@@ -1206,6 +1263,8 @@ body {
 .modal-container {
   width: 90%;
   max-width: 660px;
+  max-height: calc(100dvh - 2rem);
+  min-height: 0;
   background: var(--bg-glass-dark);
   border: 1px solid var(--glass-border-hover);
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6), 0 0 40px rgba(255, 179, 198, 0.15);
@@ -1257,6 +1316,11 @@ body {
 }
 
 .modal-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 2.5rem;
   z-index: 1;
 }
@@ -1316,6 +1380,7 @@ body {
 }
 
 .modal-footer {
+  flex-shrink: 0;
   display: flex;
   gap: 1rem;
   justify-content: flex-end;
@@ -1850,6 +1915,19 @@ body {
   .portal-search-wrapper {
     width: 100%;
     min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .modal-overlay {
+    align-items: flex-start;
+    padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .modal-container {
+    width: 100%;
+    max-height: calc(100dvh - 1.5rem);
+  }
+  .modal-content {
+    padding-top: 4rem;
   }
 
   /* 后台移动端适配：左侧栏收缩 */
