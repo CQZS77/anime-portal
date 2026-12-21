@@ -117,11 +117,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function applySiteSettings(s) {
     const name = s.siteName || DEFAULT_SITE_SETTINGS.siteName;
-    if (window.location.pathname.includes('/admin')) {
-      document.title = document.title.replace(/[|｜]\s*[^|｜]+$/, '| ' + name);
-    } else {
-      document.title = document.title.replace(/^[^|｜]+/, name + ' ');
-    }
+    document.title = window.location.pathname.includes('/admin')
+      ? `后台管理 | ${name}`
+      : name;
 
     const logoTitle = document.getElementById('site-name-display');
     if (logoTitle) logoTitle.textContent = name;
@@ -629,6 +627,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let currentCategory = 'all';
   let searchQuery = '';
+  const speedTimers = new Map();
+
+  function clearSpeedTimers() {
+    speedTimers.forEach(timer => clearInterval(timer));
+    speedTimers.clear();
+  }
+
+  function updateSpeedElement(element, text, state) {
+    if (!element || !element.isConnected) return;
+    element.textContent = text;
+    element.className = `site-speed ${state}`;
+    element.title = text === '测速中' ? '正在测速' : `最近测速：${text}`;
+  }
+
+  async function measureSiteSpeed(site, element) {
+    if (!element || !isSafeURL(site.url)) {
+      updateSpeedElement(element, '不可测', 'error');
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    const startTime = performance.now();
+
+    try {
+      // 使用 no-cors 只读取响应耗时，不读取第三方网页内容，兼容多数外部网站。
+      await fetch(site.url, {
+        method: 'GET',
+        mode: 'no-cors',
+        cache: 'no-store',
+        redirect: 'follow',
+        signal: controller.signal
+      });
+      const milliseconds = Math.max(1, Math.round(performance.now() - startTime));
+      const state = milliseconds <= 500 ? 'good' : milliseconds <= 1500 ? 'normal' : 'slow';
+      updateSpeedElement(element, `${milliseconds}ms`, state);
+    } catch {
+      updateSpeedElement(element, '超时', 'error');
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  function startSiteSpeedTest(site, element) {
+    measureSiteSpeed(site, element);
+    const timer = setInterval(() => measureSiteSpeed(site, element), 30000);
+    speedTimers.set(site.id || site.url, timer);
+  }
 
   // 动态创建 Lucide 图标的简单 SVG 映射器 (免去载入巨大库，保证绝对秒开)
   const iconSVGMap = {
@@ -651,6 +697,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderPortalCards() {
     if (!portalGrid) return;
+    clearSpeedTimers();
     portalGrid.innerHTML = '';
 
     // 联合筛选数据
@@ -688,9 +735,12 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="card-category-tag">${escapeHTML(getCategoryName(site.category) || site.categoryName || '')}</span>
             ${pinBadgeHTML}
           </div>
-          <div class="card-status ${safeStatus(site.status)}">
-            <span class="card-status-dot"></span>
-            <span>${escapeHTML(site.statusText)}</span>
+          <div class="card-status-group">
+            <div class="card-status ${safeStatus(site.status)}">
+              <span class="card-status-dot"></span>
+              <span>${escapeHTML(site.statusText)}</span>
+            </div>
+            <span class="site-speed loading" title="正在测速" aria-label="网站速度">测速中</span>
           </div>
         </div>
       `;
@@ -730,6 +780,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       portalGrid.appendChild(card);
+      startSiteSpeedTest(site, card.querySelector('.site-speed'));
     });
   }
 
