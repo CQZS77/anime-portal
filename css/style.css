@@ -1955,6 +1955,15 @@ body {
     width: 100%;
     min-width: 0;
     flex-basis: 100%;
+    position: relative !important;
+  }
+  .portal-search-wrapper > .admin-search-icon {
+    position: absolute !important;
+    top: 50% !important;
+    left: 0.8rem !important;
+    transform: translateY(-50%) !important;
+    z-index: 1;
+    pointer-events: none;
   }
 
   .modal-overlay {
