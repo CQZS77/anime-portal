@@ -1754,6 +1754,18 @@ document.addEventListener('DOMContentLoaded', () => {
   // 8. 分类管理系统
   // ==========================================================================
 
+  function moveCategory(index, direction) {
+    const targetIndex = index + direction;
+    if (index < 0 || targetIndex < 0 || targetIndex >= categories.length) return;
+
+    [categories[index], categories[targetIndex]] = [categories[targetIndex], categories[index]];
+    saveCategories(categories);
+    syncToWorker();
+    renderCategoriesList();
+    populateCategoryDropdowns();
+    renderFilterTabs();
+  }
+
   function renderCategoriesList() {
     const listEl = document.getElementById('categories-list');
     if (!listEl) return;
@@ -1766,15 +1778,21 @@ document.addEventListener('DOMContentLoaded', () => {
       const item = document.createElement('div');
       item.className = 'category-item';
       item.innerHTML = `
-        <div style="display:flex;align-items:center;gap:0.75rem;">
+        <div class="category-item-main">
           <span class="category-item-index">${idx + 1}</span>
           <span class="category-item-name">${escapeHTML(cat.name)}</span>
           <span class="category-item-id">ID: ${escapeHTML(cat.id)}</span>
         </div>
-        <button class="table-action-btn delete cat-delete-btn" data-idx="${idx}" title="删除此分类">
+        <div class="category-item-actions">
+          <button class="category-move-btn cat-move-up" type="button" title="上移" ${idx === 0 ? 'disabled' : ''}>↑</button>
+          <button class="category-move-btn cat-move-down" type="button" title="下移" ${idx === categories.length - 1 ? 'disabled' : ''}>↓</button>
+          <button class="table-action-btn delete cat-delete-btn" type="button" data-idx="${idx}" title="删除此分类">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-        </button>
+          </button>
+        </div>
       `;
+      item.querySelector('.cat-move-up').addEventListener('click', () => moveCategory(idx, -1));
+      item.querySelector('.cat-move-down').addEventListener('click', () => moveCategory(idx, 1));
       item.querySelector('.cat-delete-btn').addEventListener('click', () => {
         showConfirm(`确认删除分类「${cat.name}」吗？该分类下的网站不会被删除，仍在「全部」中显示。`, () => {
           categories.splice(idx, 1);
