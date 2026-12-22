@@ -592,13 +592,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function fetchAndApplyWorkerData() {
     const portalWrapper = document.querySelector('.portal-wrapper');
+    const loadError = document.getElementById('portal-load-error');
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 4000);
+    let remoteDataLoaded = false;
     try {
       const r = await fetch(API_URL, { cache: 'no-cache', signal: controller.signal });
       if (!r.ok) return;
       const data = await r.json();
       if (!data) return;
+      if (!Array.isArray(data.websites) || !Array.isArray(data.categories)) return;
+      remoteDataLoaded = true;
       let changed = false;
       if (Array.isArray(data.websites)) { websites = data.websites; saveData(); changed = true; }
       if (Array.isArray(data.categories)) { categories = data.categories; saveCategories(categories); changed = true; }
@@ -620,7 +624,12 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch { /* 离线或 KV 尚未配置，静默使用本地缓存 */ }
     finally {
       clearTimeout(timeoutId);
-      if (portalWrapper) portalWrapper.style.visibility = 'visible';
+      if (remoteDataLoaded) {
+        if (portalWrapper) portalWrapper.style.visibility = 'visible';
+        if (loadError) loadError.style.display = 'none';
+      } else if (loadError) {
+        loadError.style.display = 'flex';
+      }
     }
   }
 
