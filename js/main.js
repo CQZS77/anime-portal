@@ -591,8 +591,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function fetchAndApplyWorkerData() {
+    const portalWrapper = document.querySelector('.portal-wrapper');
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
     try {
-      const r = await fetch(API_URL, { cache: 'no-cache' });
+      const r = await fetch(API_URL, { cache: 'no-cache', signal: controller.signal });
       if (!r.ok) return;
       const data = await r.json();
       if (!data) return;
@@ -615,6 +618,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isAdminPage && _adminLoggedIn) { populateCategoryDropdowns(); renderAdminTable(); }
       }
     } catch { /* 离线或 KV 尚未配置，静默使用本地缓存 */ }
+    finally {
+      clearTimeout(timeoutId);
+      if (portalWrapper) portalWrapper.style.visibility = 'visible';
+    }
   }
 
   // ==========================================================================
